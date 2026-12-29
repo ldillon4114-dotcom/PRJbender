@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>AVATAR: Master the Elements</title><style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{width:100%;height:100%;overflow:hidden;background:#0d1526;font-family:'Trebuchet MS',Verdana,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#0d1526;font-family:'Trebuchet MS',Verdana,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none}
 canvas{display:block}
 #load{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 120%,#1b3a20 0%,#0f2038 55%,#0a1024 100%);z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .7s}
 .orb{position:absolute;border-radius:50%;filter:blur(2px);opacity:.55;animation:drift 9s ease-in-out infinite alternate}
@@ -50,7 +50,7 @@ canvas{display:block}
 @media (orientation:portrait){#rot{display:flex}}
 #suitB{position:absolute;top:34px;left:12px;padding:5px 10px;border-radius:9px;font-size:10px;font-weight:800;letter-spacing:1px;color:#fff;background:rgba(10,16,30,.72);border:2px solid rgba(255,255,255,.3);z-index:6;pointer-events:auto;cursor:pointer}
 #help{position:absolute;top:70px;left:12px;color:rgba(255,255,255,.75);font-size:10px;letter-spacing:.5px;line-height:1.5;text-shadow:0 1px 3px rgba(0,0,0,.8)}
-</style></head><body>
+</style></head><body><canvas id="gl"></canvas>
 <div id="rot"><div>ROTATE YOUR PHONE</div><div style="font-size:12px;margin-top:10px;color:#9fb6d8">the spirit world opens in landscape</div></div>
 <div id="load"><div class="orb oW"></div><div class="orb oE"></div><div class="orb oF"></div><div class="orb oA"></div><div id="ttl">AVATAR</div><div id="sub">MASTER THE FOUR ELEMENTS</div><button id="play">BEGIN</button><div id="loadTip"></div></div>
 <div id="hud"><div id="chips"><div class="chip cW on" data-e="0">WATER</div><div class="chip cE" data-e="1">EARTH</div><div class="chip cF" data-e="2">FIRE</div><div class="chip cA" data-e="3">AIR</div></div><div id="hp"><div id="hpF"></div></div><div id="help"></div><div id="kills">RAIDERS: 0</div><div id="dayInd"></div><div id="chi"><div id="chiF"></div></div><div class="pbtn" id="pb1">WATER BLAST</div><div class="pbtn" id="pb2">WATER WHIP</div><div class="pbtn" id="pb3">TIDAL WAVE</div><div id="avaB" class="off">AVATAR<br>STATE</div><div id="suitB">SUIT: NOMAD</div><div id="jumpB">JUMP</div><div id="floats"></div><div id="cpMsg"></div></div>
@@ -60,9 +60,9 @@ canvas{display:block}
 var V=THREE;
 var clamp=function(v,a,b){return v<a?a:(v>b?b:v)},rnd=function(a,b){return a+Math.random()*(b-a)},rr=function(n){return Math.floor(Math.random()*n)};
 var sst=function(t){t=clamp(t,0,1);return t*t*(3-2*t)};
-var TS=1,started=false,GT=0;
-var renderer=new V.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+var started=false,GT=0;
+var renderer=new V.WebGLRenderer({canvas:document.querySelector('#gl'),antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=V.PCFSoftShadowMap;
 renderer.toneMapping=V.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;renderer.outputEncoding=V.sRGBEncoding;
 document.body.appendChild(renderer.domElement);
@@ -255,7 +255,7 @@ function mvP(dt){
  var jn=joy.x*joy.x+joy.y*joy.y,ml=Math.sqrt(jn);
  var sp=(scoot.on?RUN*1.8:RUN)*(AS.active?1.15:1)*(P.water>.2?.55:1);
  var wx=0,wz=0;
- if(ml>.08){var ang=camYaw+Math.atan2(joy.x,joy.y)+Math.PI;wx=Math.sin(ang)*sp*Math.min(1,ml);wz=Math.cos(ang)*sp*Math.min(1,ml);
+ var f1=Math.sin(camYaw),f2=Math.cos(camYaw),r1=-f2,r2=f1,ix=joy.x,iz=-joy.y;if(ml>.08){var tx=f1*iz+r1*ix,tz=f2*iz+r2*ix,tl=Math.sqrt(tx*tx+tz*tz);if(tl>1){tx/=tl;tz/=tl;}wx=tx*sp*Math.min(1,ml);wz=tz*sp*Math.min(1,ml);
  var tf=Math.atan2(wx,wz);var d0=tf-P.face;while(d0>Math.PI)d0-=Math.PI*2;while(d0<-Math.PI)d0+=Math.PI*2;P.face+=d0*Math.min(1,10*dt);}
  P.vel.x=L(P.vel.x,wx,Math.min(1,8*dt));P.vel.z=L(P.vel.z,wz,Math.min(1,8*dt));
  P.speed=Math.sqrt(P.vel.x*P.vel.x+P.vel.z*P.vel.z);
@@ -324,7 +324,7 @@ burst(en.g.position.x,en.g.position.y+1.6,en.g.position.z,8,0xffd94d,5,.5,.4,-3)
 addFloat(en.g.position.x,en.g.position.y+2.6,en.g.position.z,'-'+Math.round(dmg));
 S.sHit();if(en.hp<=0)killEnemy(en);}
 function killEnemy(en){en.dead=true;en.deadT=0;en.respawn=8;KILLS++;killsEl.textContent='RAIDERS: '+KILLS;S.sDie();saveGame();
-burst(en.g.position.x,en.g.position.y+1.4,en.g.position.z,22,0xc9a884,7,.7,.7,-5);addFloat(en.g.position.x,en.g.position.y+2.4,en.g.position.z,'DEFEATED');slowMo(.35,.5);}
+burst(en.g.position.x,en.g.position.y+1.4,en.g.position.z,22,0xc9a884,7,.7,.7,-5);addFloat(en.g.position.x,en.g.position.y+2.4,en.g.position.z,'DEFEATED');}
 function hitPlayer(dmg,kx,kz){if(P.dead||AS.active)return;P.hp-=dmg;P.dmgT=4;vigEl.style.opacity=.85;setTimeout(function(){vigEl.style.opacity=0;},260);
 P.vel.x+=kx;P.vel.z+=kz;P.vel.y=Math.max(P.vel.y,4);S.sOof();addFloat(P.pos.x,P.pos.y+3.2,P.pos.z,'-'+dmg);
 if(P.hp<=0)killPlayer();}
@@ -422,7 +422,7 @@ avaEl.className=(AS.cd>0||P.chi<100)&&!AS.active&&!AS.phase?'off':'';
 if(AS.phase===1){AS.t+=dt/.32;var t=AS.t;
 for(var k=0;k<5;k++){var a=GT*7+k*1.26,r0=.6+t*2.4;spawnP(P.pos.x+Math.cos(a)*r0,P.pos.y+1.4+Math.sin(GT*3+k)*1.4,P.pos.z+Math.sin(a)*r0,Math.cos(a+1.57)*3,3,Math.sin(a+1.57)*3,[0x3fa9ff,0xb5793c,0xff7a1f,0xdfefff,0xffffff][k%5],.85,.6,0);}
 setGlow(.4+t*.8);
-if(t>2.1){AS.phase=2;AS.t=14;TS=1;ringFX(P.pos.x,hgt(P.pos.x,P.pos.z)+.3,P.pos.z,0xdfefff,9);flashFX(.5);S.sAvatarOn();}}
+if(t>2.1){AS.phase=2;AS.t=14;ringFX(P.pos.x,hgt(P.pos.x,P.pos.z)+.3,P.pos.z,0xdfefff,9);flashFX(.5);S.sAvatarOn();}}
 else if(AS.active){AS.t-=dt;spawnAura();
 setGlow(1.6+Math.sin(GT*5)*.4);
 if(AS.t<=0){AS.active=false;AS.phase=0;AS.cd=30;P.chi=25;flashFX(.45);S.sAvatarOff();setGlow(0);}}
@@ -492,7 +492,7 @@ _fv.set(f2.x,f2.y,f2.z).project(cam);
 if(_fv.z>1||f2.t<=0){f2.el.remove();FLOATS.splice(i,1);continue;}
 f2.el.style.left=((_fv.x*.5+.5)*innerWidth-20)+'px';f2.el.style.top=((-_fv.y*.5+.5)*innerHeight)+'px';f2.el.style.opacity=Math.min(1,f2.t*2);}}
 function flashFX(op){flashEl.style.opacity=op;setTimeout(function(){flashEl.style.opacity=0;},240);}
-var SMT=0;function slowMo(sc2,dur){TS=sc2;SMT=dur;}
+
 var suit='nomad';
 function recolorSuit(md){suit=md;var nomad=md==='nomad';
 u.torso.material.color.setHex(nomad?0xe8b23a:0x1c1c22);
@@ -559,27 +559,27 @@ $('play').addEventListener('click',function(){A();S.sClick();
 try{var de=document.documentElement;if(de.requestFullscreen)de.requestFullscreen().catch(function(){});}catch(e){}
 try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){});}catch(e){}
 startGame();});
-function startGame(){var l=$('load');l.style.opacity=0;setTimeout(function(){l.style.display='none';},700);
+function startGame(){var l=$('load');l.style.opacity=0;setTimeout(function(){l.style.display='none';},450);
 $('hud').style.display='block';$('help').textContent='CHIPS: ELEMENT | 1/2/3: POWERS | F: AVATAR STATE';
 started=true;stopMenuMusic();startGameAmb();startAmb();
 for(var i=0;i<6;i++){var a2=i/6*Math.PI*2;makeEnemy(CAMP.x+Math.cos(a2)*12,CAMP.z+Math.sin(a2)*12);}
 cpEl.textContent='THE SPIRIT WORLD AWAITS';cpEl.style.opacity=1;setTimeout(function(){cpEl.style.opacity=0;},2600);}
 var LT=performance.now();
 function loop(){requestAnimationFrame(loop);var now=performance.now(),dt=Math.min(.05,(now-LT)/1000);LT=now;
-if(SMT>0){SMT-=dt;if(SMT<=0)TS=1;}
+
 GT+=dt;
 updDayNight(dt);animLake(GT);animFlies(GT);
 for(var i=0;i<clouds.length;i++){clouds[i].position.x+=dt*(1.2+i*.15);if(clouds[i].position.x>460)clouds[i].position.x=-460;}
 fireL.intensity=1+Math.sin(GT*11)*.25+Math.sin(GT*23)*.12;fireSpr.scale.set(3+Math.sin(GT*13)*.3,4+Math.sin(GT*17)*.4,1);
 flies.material.opacity=NIGHTF*.9;
 if(started){
-keyJoy();mvP(dt*TS);animRig(dt*TS);
-updParts(dt*TS);updProjs(dt*TS);updZones(dt*TS);updEnemies(dt*TS);updScoot(dt*TS);
+keyJoy();mvP(dt);animRig(dt);
+updParts(dt);updProjs(dt);updZones(dt);updEnemies(dt);updScoot(dt);
 updAS(dt);
 if(P.dmgT>0)P.dmgT-=dt;else if(P.hp<100&&!P.dead)P.hp=Math.min(100,P.hp+2.5*dt);
-if(!AS.active)P.chi=Math.min(100,P.chi+6*dt);
+if(!AS.active)P.chi=Math.min(100,P.chi+10*dt);
 if(P.dead){P.deadT+=dt;if(P.deadT>2.4){P.dead=false;P.hp=100;P.pos.set(0,hgt(0,205),205);P.vel.set(0,0,0);cpEl.style.opacity=0;}}
-if(AS.phase===1){camYaw+=dt*.5;camDist=L(camDist,11.5,dt*2);}else camDist=L(camDist,8.2,dt*2);
+camDist=L(camDist,8.2,dt*2);
 var tx=P.pos.x,ty=P.pos.y+3.2,tz=P.pos.z;
 var px=tx-Math.sin(camYaw)*camDist*Math.cos(camPitch),pz=tz-Math.cos(camYaw)*camDist*Math.cos(camPitch),py=ty+camDist*Math.sin(camPitch);
 cam.position.lerp(new V.Vector3(px,py,pz),Math.min(1,12*dt));
