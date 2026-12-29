@@ -264,7 +264,7 @@ function mvP(dt){
  
  else if(jn2&&swim)P.vel.y=Math.min(P.vel.y+30*dt,3);
  if(swim){P.vel.y+=( -1.1-P.pos.y)*3.4*dt;P.vel.y*= (1-2.2*dt);if(P.water<.2){P.water=1;S.sSplash();splashAt(P.pos.x,P.pos.y+.3,P.pos.z,10);}}
- else{P.vel.y+=GRAV*dt;if(!jn2&&P.vel.y>2&&(P.jtime||0)>=.09)P.vel.y-=GRAV*1.5*dt;}
+ else{P.vel.y+=GRAV*dt;if(!jn2&&P.vel.y>2&&(P.jtime||0)>=.09)P.vel.y+=GRAV*1.5*dt;}
  P.jbuf=Math.max(0,P.jbuf-dt);
  P.pos.x+=P.vel.x*dt;P.pos.z+=P.vel.z*dt;P.pos.y+=P.vel.y*dt;
  var groundY=hgt(P.pos.x,P.pos.z);
