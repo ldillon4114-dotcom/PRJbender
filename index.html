@@ -503,7 +503,7 @@ u.teeP.visible=!nomad;u.sash.visible=nomad;u.shawl.visible=nomad;if(u.belt2)u.be
 suitBEl.textContent=nomad?'SUIT: NOMAD':'SUIT: CASUAL';S.sClick();saveGame();}
 suitBEl.addEventListener('pointerdown',function(e){e.stopPropagation();recolorSuit(suit==='nomad'?'casual':'nomad');});
 var stickPid=-1,camPid=-1,scx=0,scy=0,clx=0,cly=0;
-var PDC=0,STC=0,CAC=0,FPS=0,fC=0,fT=0,PC=0,MX=0,MY=0;
+var PDC=0,STC=0,CAC=0,FPS=0,fC=0,fT=0,PC=0,MX=0,MY=0,PV=0;
 addEventListener('pointerdown',function(e){PDC++;if(!started)return;if(HAS_TOUCH)return;
 var tg=e.target.id||'',cl2=e.target.className||'';
 if(tg==='jumpB'||tg==='suitB'||tg==='play'||cl2==='chip'||tg.indexOf('pb')===0)return;
@@ -539,7 +539,7 @@ if(k==='1')doCast(0);if(k==='2')doCast(1);if(k==='3')doCast(2);
 if(k==='4')setEl((curEl+1)%4);
 if(k==='f')tryAS();});
 addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false;});
-function keyJoy(){if(stickPid>=0)return;var x=0,y=0;
+function keyJoy(){if(stickPid>=0||stickTid!==null)return;if(!keys['w']&&!keys['a']&&!keys['s']&&!keys['d']&&!keys['arrowup']&&!keys['arrowdown']&&!keys['arrowleft']&&!keys['arrowright'])return;var x=0,y=0;
 if(keys['w']||keys['arrowup'])y=-1;if(keys['s']||keys['arrowdown'])y=1;
 if(keys['a']||keys['arrowleft'])x=-1;if(keys['d']||keys['arrowright'])x=1;joy.x=x;joy.y=y;}
 var chipsEls=document.querySelectorAll('.chip');
@@ -554,7 +554,7 @@ $('pb1').addEventListener('pointerdown',function(e){e.stopPropagation();doCast(0
 $('pb2').addEventListener('pointerdown',function(e){e.stopPropagation();doCast(1);});
 $('pb3').addEventListener('pointerdown',function(e){e.stopPropagation();doCast(2);});
 avaEl.addEventListener('pointerdown',function(e){e.stopPropagation();tryAS();});
-function updHUD(){hpF.style.width=clamp(P.hp,0,100)+'%';chiF.style.height=clamp(P.chi,0,100)+'%';var dE=$('dbg');if(dE)dE.textContent='T'+PDC+' S'+STC+' C'+CAC+' X'+joy.x.toFixed(1)+' Y'+joy.y.toFixed(1)+' PC'+PC+' TC'+tSC+' TM'+tMC+' M'+Math.max(MX,MY).toFixed(1)+' G'+(P.onG?1:0)+' J'+(jumpHeld?1:0)+' V'+(P.speed||0).toFixed(0)+' F'+FPS;}
+function updHUD(){hpF.style.width=clamp(P.hp,0,100)+'%';chiF.style.height=clamp(P.chi,0,100)+'%';var dE=$('dbg');if(dE)dE.textContent='T'+PDC+' S'+STC+' C'+CAC+' X'+joy.x.toFixed(1)+' Y'+joy.y.toFixed(1)+' PC'+PC+' TC'+tSC+' TM'+tMC+' M'+Math.max(MX,MY).toFixed(1)+' PV'+PV.toFixed(1)+' G'+(P.onG?1:0)+' J'+(jumpHeld?1:0)+' V'+(P.speed||0).toFixed(0)+' F'+FPS;}
 function saveGame(){try{localStorage.setItem('av_save',JSON.stringify({kills:KILLS,suit:suit}));}catch(e){}}
 var KILLS=0;
 (function(){try{var sv=JSON.parse(localStorage.getItem('av_save')||'{}');if(sv.kills)KILLS=sv.kills;killsEl.textContent='RAIDERS: '+KILLS;}catch(e){}})();
@@ -573,7 +573,7 @@ cpEl.textContent='THE SPIRIT WORLD AWAITS';cpEl.style.opacity=1;setTimeout(funct
 var LT=performance.now();
 function loop(){requestAnimationFrame(loop);var now=performance.now(),dt=Math.min(.05,(now-LT)/1000);LT=now;
 
-GT+=dt;fC++;fT+=dt;if(fT>=.5){FPS=Math.round(fC/fT);fC=0;fT=0;}
+GT+=dt;if(P.speed>PV)PV=P.speed;fC++;fT+=dt;if(fT>=.5){FPS=Math.round(fC/fT);fC=0;fT=0;}
 updDayNight(dt);animLake(GT);animFlies(GT);
 for(var i=0;i<clouds.length;i++){clouds[i].position.x+=dt*(1.2+i*.15);if(clouds[i].position.x>460)clouds[i].position.x=-460;}
 fireL.intensity=1+Math.sin(GT*11)*.25+Math.sin(GT*23)*.12;fireSpr.scale.set(3+Math.sin(GT*13)*.3,4+Math.sin(GT*17)*.4,1);
