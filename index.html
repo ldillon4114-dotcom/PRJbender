@@ -259,10 +259,10 @@ function mvP(dt){
  var tf=Math.atan2(wx,wz);var d0=tf-P.face;while(d0>Math.PI)d0-=Math.PI*2;while(d0<-Math.PI)d0+=Math.PI*2;P.face+=d0*Math.min(1,10*dt);}
  P.vel.x=L(P.vel.x,wx,Math.min(1,8*dt));P.vel.z=L(P.vel.z,wz,Math.min(1,8*dt));
  P.speed=Math.sqrt(P.vel.x*P.vel.x+P.vel.z*P.vel.z);
- var jn2=jumpHeld||keys[' '];if(jn2&&!jumpWasHeld){P.jbuf=.15;P.jtime=0;}jumpWasHeld=jn2;if(jn2)P.jtime=(P.jtime||0)+dt;
+ if(jumpHeld&&GT>jHoldT)jumpHeld=false;var jn2=jumpHeld||keys[' '];if(jn2&&!jumpWasHeld){P.jbuf=.15;P.jtime=0;}jumpWasHeld=jn2;if(jn2)P.jtime=(P.jtime||0)+dt;
  var swim=P.pos.y<-.9&&inLake(P.pos.x,P.pos.z);
  if(P.jbuf>0&&P.coyote>0&&!swim){P.vel.y=JUMPV;S.sJump();P.jbuf=0;P.coyote=0;P.jtime=0;}
- else if(jn2&&P.onG&&(P.jtime||0)>.3&&!swim){P.vel.y=JUMPV;S.sJump();P.jtime=0;}
+ 
  else if(jn2&&swim)P.vel.y=Math.min(P.vel.y+30*dt,3);
  if(swim){P.vel.y+=( -1.1-P.pos.y)*3.4*dt;P.vel.y*= (1-2.2*dt);if(P.water<.2){P.water=1;S.sSplash();splashAt(P.pos.x,P.pos.y+.3,P.pos.z,10);}}
  else{P.vel.y+=GRAV*dt;if(!jn2&&P.vel.y>2&&(P.jtime||0)>=.09)P.vel.y-=GRAV*1.5*dt;}
@@ -525,12 +525,12 @@ var lastTouchEnd=0;
 document.addEventListener('gesturestart',function(e){e.preventDefault();},{passive:false});
 document.addEventListener('gesturechange',function(e){e.preventDefault();},{passive:false});
 document.addEventListener('gestureend',function(e){e.preventDefault();},{passive:false});
-var HAS_TOUCH=('ontouchstart' in window)||(navigator.maxTouchPoints>0),stickTid=null,camTid=null,tSC=0,tCC=0,tMC=0,TJ=0,jumpTid=null;
-document.addEventListener('touchstart',function(e){if(e.touches.length>1)e.preventDefault();if(!HAS_TOUCH||!started)return;for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i],tg3=t.target.id||'',cl3=t.target.className||'';if(tg3==='suitB'||tg3==='play'||cl3==='chip'||tg3.indexOf('pb')===0||tg3==='avaB')continue;if(tg3==='jumpB'||(t.clientX>innerWidth-150&&t.clientY>innerHeight-150)){jumpHeld=true;P.jbuf=.15;P.jtime=0;jumpWasHeld=true;jumpTid=t.identifier;TJ++;$('jumpB').style.transform='scale(.9)';continue;}if(t.clientX<innerWidth*.45&&stickPid<0&&stickTid===null){stickTid=t.identifier;tSC++;scx=t.clientX;scy=t.clientY;var st=$('stick');st.style.display='block';st.style.left=(scx-61)+'px';st.style.top=(scy-61)+'px';st.style.bottom='auto';}else if(camPid<0&&camTid===null){camTid=t.identifier;tCC++;clx=t.clientX;cly=t.clientY;}}},{passive:false});
+var HAS_TOUCH=('ontouchstart' in window)||(navigator.maxTouchPoints>0),stickTid=null,camTid=null,tSC=0,tCC=0,tMC=0,TJ=0,jumpTid=null,jHoldT=0;
+document.addEventListener('touchstart',function(e){if(e.touches.length>1)e.preventDefault();if(!HAS_TOUCH||!started)return;for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i],tg3=t.target.id||'',cl3=t.target.className||'';if(tg3==='suitB'||tg3==='play'||cl3==='chip'||tg3.indexOf('pb')===0||tg3==='avaB')continue;if(tg3==='jumpB'){jumpHeld=true;P.jbuf=.15;P.jtime=0;jumpWasHeld=true;jHoldT=GT+.6;jumpTid=t.identifier;TJ++;$('jumpB').style.transform='scale(.9)';continue;}if(t.clientX<innerWidth*.45&&stickPid<0&&stickTid===null){stickTid=t.identifier;tSC++;scx=t.clientX;scy=t.clientY;var st=$('stick');st.style.display='block';st.style.left=(scx-61)+'px';st.style.top=(scy-61)+'px';st.style.bottom='auto';}else if(camPid<0&&camTid===null){camTid=t.identifier;tCC++;clx=t.clientX;cly=t.clientY;}}},{passive:false});
 document.addEventListener('touchmove',function(e){e.preventDefault();if(!HAS_TOUCH||!started)return;for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];if(t.identifier===stickTid){tMC++;var dx=t.clientX-scx,dy=t.clientY-scy,l=Math.sqrt(dx*dx+dy*dy);if(l>46){dx=dx/l*46;dy=dy/l*46;}$('knob').style.transform='translate('+dx+'px,'+dy+'px)';joy.x=dx/46;joy.y=dy/46;MX=Math.max(MX,Math.abs(joy.x));MY=Math.max(MY,Math.abs(joy.y));}else if(t.identifier===camTid){camYaw-=(t.clientX-clx)*.0055;camPitch=clamp(camPitch+(t.clientY-cly)*.0045,.05,1.25);clx=t.clientX;cly=t.clientY;}}},{passive:false});
 function tEnd(e){for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];if(t.identifier===jumpTid){jumpTid=null;jumpHeld=false;$('jumpB').style.transform='';}if(t.identifier===stickTid){stickTid=null;stickPid=-1;joy.x=0;joy.y=0;$('stick').style.display='none';$('knob').style.transform='translate(0px,0px)';}if(t.identifier===camTid){camTid=null;camPid=-1;}}var n=Date.now();if(n-lastTouchEnd<350)e.preventDefault();lastTouchEnd=n;}
 document.addEventListener('touchend',tEnd,{passive:false});document.addEventListener('touchcancel',tEnd,{passive:false});
-jb.addEventListener('touchstart',function(e){e.preventDefault();jumpHeld=true;P.jbuf=.15;P.jtime=0;jumpWasHeld=true;jb.style.transform='scale(.9)';},{passive:false});
+jb.addEventListener('touchstart',function(e){e.preventDefault();jumpHeld=true;P.jbuf=.15;P.jtime=0;jumpWasHeld=true;jHoldT=GT+.6;jb.style.transform='scale(.9)';},{passive:false});
 jb.addEventListener('touchend',function(){jumpHeld=false;jb.style.transform='';});
 jb.addEventListener('touchcancel',function(){jumpHeld=false;jb.style.transform='';});
 addEventListener('keydown',function(e){var k=e.key.toLowerCase();keys[k]=true;if(k===' ')e.preventDefault();
