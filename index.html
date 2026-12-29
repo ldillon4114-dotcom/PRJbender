@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>AVATAR: Master the Elements</title><style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{width:100%;height:100%;overflow:hidden;background:#0d1526;font-family:'Trebuchet MS',Verdana,sans-serif;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#0d1526;font-family:'Trebuchet MS',Verdana,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
 canvas{display:block}
 #load{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 120%,#1b3a20 0%,#0f2038 55%,#0a1024 100%);z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .7s}
 .orb{position:absolute;border-radius:50%;filter:blur(2px);opacity:.55;animation:drift 9s ease-in-out infinite alternate}
@@ -525,7 +525,7 @@ document.addEventListener('gesturestart',function(e){e.preventDefault();},{passi
 document.addEventListener('gesturechange',function(e){e.preventDefault();},{passive:false});
 document.addEventListener('gestureend',function(e){e.preventDefault();},{passive:false});
 document.addEventListener('touchstart',function(e){if(e.touches.length>1)e.preventDefault();},{passive:false});
-document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault();},{passive:false});
+document.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});
 document.addEventListener('touchend',function(e){var n=Date.now();if(n-lastTouchEnd<350)e.preventDefault();lastTouchEnd=n;},{passive:false});
 addEventListener('keydown',function(e){var k=e.key.toLowerCase();keys[k]=true;if(k===' ')e.preventDefault();
 if(!started)return;
