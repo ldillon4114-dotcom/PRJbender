@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>AVATAR: Master the Elements</title><style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;overflow:hidden;background:#0d1526;font-family:'Trebuchet MS',Verdana,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none}
-canvas{display:block}
-#load{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 120%,#1b3a20 0%,#0f2038 55%,#0a1024 100%);z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .7s}
+canvas{display:block;touch-action:none}
+#dbg{position:fixed;top:34px;left:50%;transform:translateX(-50%);font-size:10px;color:#eaf2ff;background:rgba(6,12,24,.5);padding:3px 9px;border-radius:6px;z-index:50;font-family:monospace;pointer-events:none;white-space:nowrap}#hud,#hud *{touch-action:none}#load{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 120%,#1b3a20 0%,#0f2038 55%,#0a1024 100%);z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .7s}
 .orb{position:absolute;border-radius:50%;filter:blur(2px);opacity:.55;animation:drift 9s ease-in-out infinite alternate}
 .oW{width:130px;height:130px;background:radial-gradient(circle,#3fa9ff 0%,rgba(63,169,255,0) 70%);left:8%;top:18%;animation-delay:0s}
 .oE{width:110px;height:110px;background:radial-gradient(circle,#b5793c 0%,rgba(181,121,60,0) 70%);right:10%;top:14%;animation-delay:1.4s}
@@ -53,7 +53,7 @@ canvas{display:block}
 </style></head><body><canvas id="gl"></canvas>
 <div id="rot"><div>ROTATE YOUR PHONE</div><div style="font-size:12px;margin-top:10px;color:#9fb6d8">the spirit world opens in landscape</div></div>
 <div id="load"><div class="orb oW"></div><div class="orb oE"></div><div class="orb oF"></div><div class="orb oA"></div><div id="ttl">AVATAR</div><div id="sub">MASTER THE FOUR ELEMENTS</div><button id="play">BEGIN</button><div id="loadTip"></div></div>
-<div id="hud"><div id="chips"><div class="chip cW on" data-e="0">WATER</div><div class="chip cE" data-e="1">EARTH</div><div class="chip cF" data-e="2">FIRE</div><div class="chip cA" data-e="3">AIR</div></div><div id="hp"><div id="hpF"></div></div><div id="help"></div><div id="kills">RAIDERS: 0</div><div id="dayInd"></div><div id="chi"><div id="chiF"></div></div><div class="pbtn" id="pb1">WATER BLAST</div><div class="pbtn" id="pb2">WATER WHIP</div><div class="pbtn" id="pb3">TIDAL WAVE</div><div id="avaB" class="off">AVATAR<br>STATE</div><div id="suitB">SUIT: NOMAD</div><div id="jumpB">JUMP</div><div id="floats"></div><div id="cpMsg"></div></div>
+<div id="hud"><div id="chips"><div class="chip cW on" data-e="0">WATER</div><div class="chip cE" data-e="1">EARTH</div><div class="chip cF" data-e="2">FIRE</div><div class="chip cA" data-e="3">AIR</div></div><div id="hp"><div id="hpF"></div></div><div id="help"></div><div id="kills">RAIDERS: 0</div><div id="dayInd"></div><div id="chi"><div id="chiF"></div></div><div class="pbtn" id="pb1">WATER BLAST</div><div class="pbtn" id="pb2">WATER WHIP</div><div class="pbtn" id="pb3">TIDAL WAVE</div><div id="avaB" class="off">AVATAR<br>STATE</div><div id="suitB">SUIT: NOMAD</div><div id="jumpB">JUMP</div><div id="floats"></div><div id="cpMsg"></div><div id="dbg">TAP+DRAG NOW</div></div>
 <div id="flash"></div><div id="vig"></div><div id="stick"><div id="knob"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"></script>
 <script>
@@ -422,7 +422,7 @@ avaEl.className=(AS.cd>0||P.chi<100)&&!AS.active&&!AS.phase?'off':'';
 if(AS.phase===1){AS.t+=dt/.32;var t=AS.t;
 for(var k=0;k<5;k++){var a=GT*7+k*1.26,r0=.6+t*2.4;spawnP(P.pos.x+Math.cos(a)*r0,P.pos.y+1.4+Math.sin(GT*3+k)*1.4,P.pos.z+Math.sin(a)*r0,Math.cos(a+1.57)*3,3,Math.sin(a+1.57)*3,[0x3fa9ff,0xb5793c,0xff7a1f,0xdfefff,0xffffff][k%5],.85,.6,0);}
 setGlow(.4+t*.8);
-if(t>2.1){AS.phase=2;AS.t=14;ringFX(P.pos.x,hgt(P.pos.x,P.pos.z)+.3,P.pos.z,0xdfefff,9);flashFX(.5);S.sAvatarOn();}}
+if(t>2.1){AS.phase=0;AS.active=true;AS.t=14;ringFX(P.pos.x,hgt(P.pos.x,P.pos.z)+.3,P.pos.z,0xdfefff,9);flashFX(.5);S.sAvatarOn();}}
 else if(AS.active){AS.t-=dt;spawnAura();
 setGlow(1.6+Math.sin(GT*5)*.4);
 if(AS.t<=0){AS.active=false;AS.phase=0;AS.cd=30;P.chi=25;flashFX(.45);S.sAvatarOff();setGlow(0);}}
@@ -503,11 +503,12 @@ u.teeP.visible=!nomad;u.sash.visible=nomad;u.shawl.visible=nomad;if(u.belt2)u.be
 suitBEl.textContent=nomad?'SUIT: NOMAD':'SUIT: CASUAL';S.sClick();saveGame();}
 suitBEl.addEventListener('pointerdown',function(e){e.stopPropagation();recolorSuit(suit==='nomad'?'casual':'nomad');});
 var stickPid=-1,camPid=-1,scx=0,scy=0,clx=0,cly=0;
-addEventListener('pointerdown',function(e){if(!started)return;
+var PDC=0,STC=0,CAC=0,FPS=0,fC=0,fT=0;
+addEventListener('pointerdown',function(e){PDC++;if(!started)return;
 var tg=e.target.id||'',cl2=e.target.className||'';
 if(tg==='jumpB'||tg==='suitB'||tg==='play'||cl2==='chip'||tg.indexOf('pb')===0)return;
-if(e.clientX<innerWidth*.45&&stickPid<0){stickPid=e.pointerId;scx=e.clientX;scy=e.clientY;var st=$('stick');st.style.display='block';st.style.left=(scx-61)+'px';st.style.top=(scy-61)+'px';st.style.bottom='auto';}
-else if(camPid<0){camPid=e.pointerId;clx=e.clientX;cly=e.clientY;}});
+if(e.clientX<innerWidth*.45&&stickPid<0){STC++;stickPid=e.pointerId;scx=e.clientX;scy=e.clientY;var st=$('stick');st.style.display='block';st.style.left=(scx-61)+'px';st.style.top=(scy-61)+'px';st.style.bottom='auto';}
+else if(camPid<0){CAC++;camPid=e.pointerId;clx=e.clientX;cly=e.clientY;}});
 addEventListener('pointermove',function(e){
 if(e.pointerId===stickPid){var dx=e.clientX-scx,dy=e.clientY-scy,l=Math.sqrt(dx*dx+dy*dy);if(l>46){dx=dx/l*46;dy=dy/l*46;}
 $('knob').style.transform='translate('+dx+'px,'+dy+'px)';joy.x=dx/46;joy.y=dy/46;}
@@ -548,7 +549,7 @@ $('pb1').addEventListener('pointerdown',function(e){e.stopPropagation();doCast(0
 $('pb2').addEventListener('pointerdown',function(e){e.stopPropagation();doCast(1);});
 $('pb3').addEventListener('pointerdown',function(e){e.stopPropagation();doCast(2);});
 avaEl.addEventListener('pointerdown',function(e){e.stopPropagation();tryAS();});
-function updHUD(){hpF.style.width=clamp(P.hp,0,100)+'%';chiF.style.height=clamp(P.chi,0,100)+'%';}
+function updHUD(){hpF.style.width=clamp(P.hp,0,100)+'%';chiF.style.height=clamp(P.chi,0,100)+'%';var dE=$('dbg');if(dE)dE.textContent='T'+PDC+' S'+STC+' C'+CAC+' JX'+joy.x.toFixed(2)+' JY'+joy.y.toFixed(2)+' G'+(P.onG?1:0)+' J'+(jumpHeld?1:0)+' V'+(P.speed||0).toFixed(1)+' F'+FPS;}
 function saveGame(){try{localStorage.setItem('av_save',JSON.stringify({kills:KILLS,suit:suit}));}catch(e){}}
 var KILLS=0;
 (function(){try{var sv=JSON.parse(localStorage.getItem('av_save')||'{}');if(sv.kills)KILLS=sv.kills;killsEl.textContent='RAIDERS: '+KILLS;}catch(e){}})();
@@ -567,7 +568,7 @@ cpEl.textContent='THE SPIRIT WORLD AWAITS';cpEl.style.opacity=1;setTimeout(funct
 var LT=performance.now();
 function loop(){requestAnimationFrame(loop);var now=performance.now(),dt=Math.min(.05,(now-LT)/1000);LT=now;
 
-GT+=dt;
+GT+=dt;fC++;fT+=dt;if(fT>=.5){FPS=Math.round(fC/fT);fC=0;fT=0;}
 updDayNight(dt);animLake(GT);animFlies(GT);
 for(var i=0;i<clouds.length;i++){clouds[i].position.x+=dt*(1.2+i*.15);if(clouds[i].position.x>460)clouds[i].position.x=-460;}
 fireL.intensity=1+Math.sin(GT*11)*.25+Math.sin(GT*23)*.12;fireSpr.scale.set(3+Math.sin(GT*13)*.3,4+Math.sin(GT*17)*.4,1);
