@@ -615,7 +615,7 @@ avaEl.addEventListener('pointerdown',function(e){e.stopPropagation();tryAS();});
 function updHUD(){hpF.style.width=clamp(P.hp,0,100)+'%';chiF.style.height=clamp(P.chi,0,100)+'%';var dE=$('dbg');if(dE)dE.textContent='T'+PDC+' S'+STC+' C'+CAC+' X'+joy.x.toFixed(1)+' Y'+joy.y.toFixed(1)+' PC'+PC+' TC'+tSC+' TM'+tMC+' TJ'+TJ+' M'+Math.max(MX,MY).toFixed(1)+' PV'+PV.toFixed(1)+' G'+(P.onG?1:0)+' J'+(jumpHeld?1:0)+' FL'+(FLY.on?1:0)+' GL'+(GL.on?1:0)+' ST'+(ST.on?1:0)+' BL'+(BL.on?1:0)+' V'+(P.speed||0).toFixed(0)+' F'+FPS;}
 function saveGame(){try{localStorage.setItem('av_save',JSON.stringify({kills:KILLS,suit:suit,gl:GL.on,st:ST.on,bl:BL.on}));}catch(e){}}
 var KILLS=0;
-(function(){try{var sv=JSON.parse(localStorage.getItem('av_save')||'{}');if(sv.kills)KILLS=sv.kills;killsEl.textContent='RAIDERS: '+KILLS;if(sv.suit&&sv.suit!==suit)recolorSuit(sv.suit);if(sv.gl)setTgl('glB',GL,'GLIDER',true);if(sv.st){setTgl('stB',ST,'STAFF',true);stG.visible=true;}if(sv.bl)setTgl('blB',BL,'BLUE FIRE',true);}catch(e){}})();
+(function(){try{var sv=JSON.parse(localStorage.getItem('av_save')||'{}');if(sv.kills)KILLS=sv.kills;killsEl.textContent='RAIDERS: '+KILLS;if(sv.suit&&sv.suit!==suit)recolorSuit(sv.suit);if(sv.gl){setTgl('glB',GL,'GLIDER',true);glG.visible=true;}if(sv.st){setTgl('stB',ST,'STAFF',true);stG.visible=true;}if(sv.bl)setTgl('blB',BL,'BLUE FIRE',true);}catch(e){}})();
 var TIPS=['tap a chip to switch element','tap AVATAR STATE when your light is full','the lake cools you off','mountains ring the whole valley','night brings fireflies and crickets'];
 var tipI=0;setInterval(function(){var t=$('loadTip');if(t)t.textContent=TIPS[tipI++%TIPS.length];},2600);
 $('load').addEventListener('pointerdown',function(e){A();if((e.target.id||'')!=='play'&&!started)startMenuMusic();});
@@ -638,7 +638,7 @@ fireL.intensity=1+Math.sin(GT*11)*.25+Math.sin(GT*23)*.12;fireSpr.scale.set(3+Ma
 flies.material.opacity=NIGHTF*.9;
 if(started){
 keyJoy();mvP(dt);animRig(dt);
-updParts(dt);updProjs(dt);updZones(dt);updEnemies(dt);updScoot(dt);updStaff(dt);updGlider();
+updParts(dt);updProjs(dt);updZones(dt);updEnemies(dt);updScoot(dt);updStaff(dt);updGlider(dt);
 updAS(dt);
 if(P.dmgT>0)P.dmgT-=dt;else if(P.hp<100&&!P.dead)P.hp=Math.min(100,P.hp+2.5*dt);
 if(!AS.active&&!FLY.on)P.chi=Math.min(100,P.chi+10*dt);
