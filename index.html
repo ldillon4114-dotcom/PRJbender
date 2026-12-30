@@ -556,7 +556,7 @@ function setTgl(id,ob,lbl,v){ob.on=v;var e9=$(id);e9.textContent=lbl+': '+(v?'ON
 function updStaff(dt){if(!ST.on||P.dead)return;stSpin.rotation.y+=dt*(ST.hitT>0?15:2.2);ST.hitT=Math.max(0,ST.hitT-dt);ST.cd-=dt;
 if(ST.cd<=0){ST.cd=.55;var hit2=false;for(var i=0;i<EN.length;i++){var en=EN[i];if(en.dead)continue;var dx=en.g.position.x-P.pos.x,dz=en.g.position.z-P.pos.z,dd=Math.sqrt(dx*dx+dz*dz);if(dd<3.4&&Math.abs(en.g.position.y-P.pos.y)<3.4){hitEnemy(en,10*dmgMult(),dx*2.4,dz*2.4,'rock');hit2=true;}}
 if(hit2){ST.hitT=.28;S.sStaff();camShake=Math.max(camShake,.14);}}}
-function updGlider(){if(!GL.on)return;glG.visible=true;glG.rotation.x=(!P.onG&&P.vel.y<0)?Math.sin(GT*6)*.07:L(glG.rotation.x,0,Math.min(1,6*dt));}
+function updGlider(dt){if(!GL.on)return;glG.visible=true;glG.rotation.x=(!P.onG&&P.vel.y<0)?Math.sin(GT*6)*.07:L(glG.rotation.x,0,Math.min(1,6*dt));}
 var stickPid=-1,camPid=-1,scx=0,scy=0,clx=0,cly=0;
 var PDC=0,STC=0,CAC=0,FPS=0,fC=0,fT=0,PC=0,MX=0,MY=0,PV=0;
 addEventListener('pointerdown',function(e){PDC++;if(!started)return;if(HAS_TOUCH)return;
