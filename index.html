@@ -252,7 +252,7 @@ u.lA.el.rotation.x=L(u.lA.el.rotation.x,-.9,.14);u.rA.el.rotation.x=L(u.rA.el.ro
 u.lL.th.rotation.x=L(u.lL.th.rotation.x,-.7,.12);u.rL.th.rotation.x=L(u.rL.th.rotation.x,-.35,.12);
 u.lL.kn.rotation.x=L(u.lL.kn.rotation.x,1.1,.12);u.rL.kn.rotation.x=L(u.rL.kn.rotation.x,.7,.12);
 u.to.rotation.x=L(u.to.rotation.x,.06,.1);}
-u.hips.rotation.x=L(u.hips.rotation.x,(!P.onG&&FLY.on)?(GL.on?-1.5:-1.57):0,Math.min(1,6*dt));if(CP){CP.t+=dt;var prt=CP.t<.5?Math.min(1,15*dt):Math.min(1,7*dt);if(CP.t>.8)CP=null;else applyPose(CP.t<.5?PDEF[CP.el][CP.idx]:PNEU,prt);}
+u.hips.rotation.x=L(u.hips.rotation.x,(!P.onG&&FLY.on)?(GL.on?1.5:1.57):0,Math.min(1,6*dt));if(CP){CP.t+=dt;var prt=CP.t<.5?Math.min(1,15*dt):Math.min(1,7*dt);if(CP.t>.8)CP=null;else applyPose(CP.t<.5?PDEF[CP.el][CP.idx]:PNEU,prt);}
 else if(!P.onG&&FLY.on)applyPose(GL.on?[-1.2,-1.2,-.25,-.25,-1.35,1.35,.1,.1,.03,.03,0,0]:[-.35,-2.95,-.15,0,0,-.15,0,0,0,0,0,0],Math.min(1,6*dt));
 else if(!P.onG&&GL.on&&P.vel.y<0)applyPose([-1.4,-1.4,0,0,-1.55,1.55,0,0,.06,.06,-.05,0],Math.min(1,6*dt));
 else if(ST.on&&P.speed<3)applyPose([-.3,-.85,-.5,-.4,0,0,0,0,.06,.06,0,0],Math.min(1,4*dt));}
